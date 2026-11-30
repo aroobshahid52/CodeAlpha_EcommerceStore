@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Next.js Build Output
+.next/
+*/.next/
+out/
+*/out/
+
+# Build & Distribution artifacts
+dist/
+build/
+*/dist/
+*/build/
+
+# Critical Security: Exclude ALL environment files and secrets
+.env
+.env.*
+!.env.example
+*/.env
+*/.env.*
+!*/.env.example
+*.env
+*.env.local
+*.env.production
+*.env.development
+*.env.test
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# System & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary & Cache
+.cache/
+.temp/
+tmp/

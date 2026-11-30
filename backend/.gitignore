@@ -1,0 +1,17 @@
+# Backend dependencies
+node_modules/
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Temporary files
+.DS_Store
+Thumbs.db
+tmp/
