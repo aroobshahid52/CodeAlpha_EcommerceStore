@@ -211,60 +211,71 @@ http://localhost:3000
 
 ---
 
-## 🌐 Production Deployment Guide
+## 🌐 Vercel Production Deployment Guide (Both Frontend & Backend)
 
-### A. Deploy Backend on Render (Web Service)
-
-1. Create a free account at [Render](https://render.com).
-2. Connect your GitHub repository.
-3. Select **New +** ➔ **Web Service**.
-4. Configure service settings:
-   - **Name**: `codealpha-ecommerce-backend`
-   - **Root Directory**: `backend`
-   - **Environment**: `Node`
-   - **Build Command**: `npm install`
-   - **Start Command**: `npm start`
-5. Add Environment Variables under the **Environment** tab:
-   - `NODE_ENV`: `production`
-   - `PORT`: `5000` (Render assigns its own port automatically, which the server binds to)
-   - `MONGODB_URI`: `mongodb+srv://<username>:<password>@cluster.mongodb.net/codealpha_ecommerce?retryWrites=true&w=majority`
-   - `JWT_SECRET`: `your_secure_jwt_random_secret_key`
-   - `JWT_EXPIRE`: `30d`
-   - `ADMIN_EMAIL`: `admin@codealpha.com`
-   - `ADMIN_PASSWORD`: `YourSecureAdminPassword!`
-   - `FRONTEND_URL`: `https://your-frontend-app.vercel.app`
-6. Click **Deploy Web Service**.
-7. Once deployed, copy your Render URL (e.g. `https://codealpha-backend.onrender.com`).
+You can deploy **BOTH** the backend and the frontend on **Vercel** as two separate projects linked to the same GitHub repository: `https://github.com/aroobshahid52/CodeAlpha_EcommerceStore`.
 
 ---
 
-### B. Deploy Frontend on Vercel
+### Step 1: Deploy the Backend API on Vercel
 
-1. Create a free account at [Vercel](https://vercel.com).
-2. Click **Add New...** ➔ **Project** and import your GitHub repository.
-3. Configure the project:
-   - **Framework Preset**: `Next.js`
-   - **Root Directory**: Click *Edit* and select `frontend`
-   - **Build Command**: `npm run build` (default)
+1. Log into your [Vercel Dashboard](https://vercel.com).
+2. Click **Add New...** ➔ **Project**.
+3. Import your GitHub repository: `CodeAlpha_EcommerceStore`.
+4. Configure the Backend Project:
+   - **Project Name**: `codealpha-ecommerce-backend` (or your choice)
+   - **Framework Preset**: Select **Other**
+   - **Root Directory**: Click *Edit* and select **`backend`**
+   - **Build & Output Settings**: Leave default (no custom build command needed; Vercel compiles serverless functions automatically)
+5. Expand **Environment Variables** and add:
+   | Variable Name | Value | Purpose |
+   |---|---|---|
+   | `NODE_ENV` | `production` | Enables production security & logging |
+   | `MONGODB_URI` | `mongodb+srv://<username>:<password>@cluster.mongodb.net/codealpha_ecommerce?retryWrites=true&w=majority` | Your MongoDB Atlas connection string |
+   | `JWT_SECRET` | `generate_a_random_secure_secret_key_32_characters` | Secret for signing & verifying JWT tokens |
+   | `JWT_EXPIRE` | `30d` | Token lifetime |
+   | `ADMIN_EMAIL` | `admin@codealpha.com` | Administrator email |
+   | `ADMIN_PASSWORD` | `YourSecurePassword!` | Administrator password |
+   | `FRONTEND_URL` | `*` *(or your frontend Vercel URL once created)* | Permitted CORS origin |
+6. Click **Deploy**.
+7. Once deployed, note down your live Backend URL:
+   `https://codealpha-ecommerce-backend.vercel.app`
+   *(Test by opening `https://codealpha-ecommerce-backend.vercel.app/api/health` in your browser — it should return status: ok).*
+
+---
+
+### Step 2: Deploy the Next.js Frontend on Vercel
+
+1. Return to your [Vercel Dashboard](https://vercel.com).
+2. Click **Add New...** ➔ **Project**.
+3. Import the **same** GitHub repository: `CodeAlpha_EcommerceStore`.
+4. Configure the Frontend Project:
+   - **Project Name**: `codealpha-ecommerce-frontend`
+   - **Framework Preset**: Select **Next.js**
+   - **Root Directory**: Click *Edit* and select **`frontend`**
+   - **Build Command**: `next build` (default)
    - **Output Directory**: `.next` (default)
-4. Add Environment Variable:
-   - `NEXT_PUBLIC_API_URL`: `https://codealpha-backend.onrender.com/api` (your deployed Render URL with `/api`)
-5. Click **Deploy**.
-6. Vercel will build and launch your store with a global CDN and automatic HTTPS!
-7. Copy your Vercel URL and add it to `FRONTEND_URL` on Render to allow production CORS communication.
+5. Expand **Environment Variables** and add:
+   | Variable Name | Value | Purpose |
+   |---|---|---|
+   | `NEXT_PUBLIC_API_URL` | `https://codealpha-ecommerce-backend.vercel.app/api` | **Must include `/api`** at the end |
+6. Click **Deploy**.
+7. Vercel will compile the Next.js production build and deploy your storefront globally!
+8. *(Optional)* Return to your Backend Project in Vercel ➔ **Settings** ➔ **Environment Variables**, and update `FRONTEND_URL` from `*` to your exact frontend domain (`https://codealpha-ecommerce-frontend.vercel.app`) for strict production CORS protection.
 
 ---
 
-### C. MongoDB Atlas (Cloud Database)
+### Step 3: MongoDB Atlas Network Access
 
-1. Create a free cluster on [MongoDB Atlas](https://www.mongodb.com/cloud/atlas).
-2. In **Security ➔ Database Access**, create a user with read/write permissions.
-3. In **Security ➔ Network Access**, click **Add IP Address** ➔ **Allow Access from Anywhere** (`0.0.0.0/0`) for Render access.
-4. Click **Connect** ➔ **Drivers** to get your connection string.
-5. Paste this connection string into your `MONGODB_URI` environment variable on Render.
-6. Optional: To populate your Atlas database with demo products, run the seed script locally pointing to your Atlas URI:
+Ensure your MongoDB Atlas cluster allows incoming connections from Vercel:
+1. Log in to [MongoDB Atlas](https://cloud.mongodb.com/).
+2. In the left sidebar, navigate to **Security** ➔ **Network Access**.
+3. Ensure an entry exists for `0.0.0.0/0` (Allow access from anywhere). This allows Vercel serverless lambda IPs to reach your database.
+4. If your Atlas database is empty, seed it with sample products and the initial admin account by running the seed script locally pointing to your Atlas connection string:
    ```bash
-   MONGODB_URI="your_atlas_connection_string" node src/scripts/seed.js
+   Set-Location backend
+   $env:MONGODB_URI="your_mongodb_atlas_connection_string"
+   node src/scripts/seed.js
    ```
 
 ---

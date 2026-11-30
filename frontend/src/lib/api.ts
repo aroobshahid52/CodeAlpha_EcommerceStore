@@ -1,12 +1,14 @@
 import { Product, Order, AdminStats, User } from './types';
 
 export const getApiBase = (): string => {
-  let url = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+  let url = process.env.NEXT_PUBLIC_API_URL;
+  if (!url) {
+    // In local development, fall back to localhost Express server
+    url = 'http://localhost:5000/api';
+  }
   // Remove any trailing slashes for clean endpoint concatenation
   return url.replace(/\/+$/, '');
 };
-
-const API_BASE = getApiBase();
 
 // Helper for making typed fetch requests
 async function request<T>(
@@ -14,6 +16,7 @@ async function request<T>(
   options: RequestInit = {}
 ): Promise<{ success: boolean; data?: T; count?: number; total?: number; message?: string }> {
   const token = typeof window !== 'undefined' ? localStorage.getItem('codealpha_token') : null;
+  const apiBase = getApiBase();
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -25,7 +28,7 @@ async function request<T>(
   }
 
   try {
-    const res = await fetch(`${API_BASE}${endpoint}`, {
+    const res = await fetch(`${apiBase}${endpoint}`, {
       ...options,
       headers,
     });
